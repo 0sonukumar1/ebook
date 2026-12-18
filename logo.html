@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonu Ebook Store</title>
+
+    <!-- Link to your shortcut icon / favicon -->
+    <link rel="shortcut icon" href="/image_container/ebook_logo.webp" type="image/x-icon">
+    <!-- Optional: Inline SVG as favicon fallback for modern browsers -->
+    <!-- <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,..."> -->
+
+    <!-- Google Fonts for Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Inter:wght@600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #15243e;
+        }
+
+        .logo-container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(21, 36, 62, 0.05);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .logo-svg {
+            width: 280px;
+            height: 280px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .info-badge {
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: #00b4d8;
+            font-weight: 600;
+            background: #e0f7fa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="logo-container">
+        <!-- SVG Logo Code -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="logo-svg">
+            <defs>
+                <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00b4d8" />
+                    <stop offset="100%" stop-color="#0077b6" />
+                </linearGradient>
+            </defs>
+
+            <!-- ICON GROUP -->
+            <g id="icon" transform="translate(0, -10)">
+                <!-- Tablet / Device Base -->
+                <rect x="146" y="160" width="220" height="150" rx="20" fill="#15243e" />
+                <!-- Device Screen Inner Blue Base -->
+                <rect x="156" y="170" width="200" height="130" rx="12" fill="#00b4d8" />
+                <!-- Home button / accent on device -->
+                <rect x="236" y="292" width="40" height="5" rx="2.5" fill="#ffffff" opacity="0.8" />
+
+                <!-- Open Book Structure -->
+                <!-- Back pages shadow/stacked pages -->
+                <path d="M 175,268 L 175,178 C 195,172 230,172 256,184 L 256,274 C 230,262 195,262 175,268 Z"
+                    fill="#2b507a" opacity="0.5" />
+                <path d="M 337,268 L 337,178 C 317,172 282,172 256,184 L 256,274 C 282,262 317,262 337,268 Z"
+                    fill="#2b507a" opacity="0.5" />
+
+                <!-- Left Book Page (White) -->
+                <path d="M 180,262 C 205,255 235,255 254,266 L 254,175 C 235,164 205,164 180,171 Z" fill="#ffffff" />
+                <path d="M 180,262 L 180,171 C 200,165 220,166 235,171 L 235,262 Z" fill="#f4f9fc" />
+
+                <!-- Right Book Page (White) -->
+                <path d="M 332,262 C 307,255 277,255 258,266 L 258,175 C 277,164 307,164 332,171 Z" fill="#ffffff" />
+
+                <!-- Book Spine / Center Shadow -->
+                <path d="M 254,175 C 255,174 257,174 258,175 L 258,266 C 257,265 255,265 254,266 Z" fill="#15243e"
+                    opacity="0.3" />
+
+                <!-- Bookmark on Right Page -->
+                <path d="M 296,160 L 312,160 L 312,205 L 304,196 L 296,205 Z" fill="#00b4d8" />
+
+                <!-- Spark / Star above bookmark -->
+                <path
+                    d="M 292,142 C 292,147 295,150 300,150 C 295,150 292,153 292,158 C 292,153 289,150 284,150 C 289,150 292,147 292,142 Z"
+                    fill="#00b4d8" />
+
+                <!-- Left Page Text/Lines -->
+                <rect x="194" y="180" width="16" height="16" rx="2" fill="#00b4d8" />
+                <path d="M 216,183 H 242 M 216,191 H 242" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 194,206 H 242" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 194,216 H 242" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 194,226 H 242" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 194,236 H 242" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 194,246 H 230" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+
+                <!-- Right Page Text/Lines -->
+                <path d="M 270,183 H 290" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 270,193 H 318" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 270,203 H 318" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 270,213 H 318" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 270,223 H 318" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 270,233 H 318" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M 270,243 H 304" stroke="#0077b6" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+
+            <!-- TYPOGRAPHY -->
+            <g id="typography">
+                <!-- "SONU" -->
+                <text x="256" y="348" text-anchor="middle" font-family="'Montserrat', 'Inter', 'Segoe UI', sans-serif"
+                    font-weight="900" font-size="52" fill="#15243e" letter-spacing="4">SONU</text>
+
+                <!-- "EBOOK STORE" -->
+                <text x="256" y="394" text-anchor="middle" font-family="'Montserrat', 'Inter', 'Segoe UI', sans-serif"
+                    font-weight="800" font-size="34" letter-spacing="1">
+                    <tspan fill="#15243e">EBOOK </tspan>
+                    <tspan fill="#00b4d8">STORE</tspan>
+                </text>
+
+                <!-- Tagline: "READ ANYWHERE • ANYTIME" -->
+                <text x="256" y="426" text-anchor="middle" font-family="'Inter', 'Segoe UI', sans-serif"
+                    font-weight="600" font-size="13" fill="#15243e" letter-spacing="4.5" opacity="0.85">READ ANYWHERE •
+                    ANYTIME</text>
+            </g>
+        </svg>
+
+        <span class="info-badge">SONU EBOOK STORE</span>
+    </div>
+
+</body>
+
+</html>
