@@ -1,0 +1,13 @@
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/<user>/<repo>.git
+git push -u origin main
+///////////////////////
+git pull origin main --no-rebase
+git push -u origin main
+///////////To check remote origin url link
+git remote -v
+/////////////To set a new remote origin url link
+git remote set-url origin https://github.com/0sonukumar1/ebook.git
