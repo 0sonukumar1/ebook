@@ -1,5 +1,14 @@
-.env
+
 omr
 **/node_modules/
 
 eb
+.env
+**/.env
+*.env
+
+
+.env
+**/.env
+*.env
+
