@@ -1,0 +1,364 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>OMR Question & Option Overlay (Fine Controls)</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 16px;
+      background: #111;
+      color: #eee;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px 14px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #1c1c1c;
+      border: 1px solid #333;
+      border-radius: 6px;
+    }
+
+    label {
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+    }
+
+    .slider-row button {
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+
+    .inline {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-wrap {
+      overflow: auto;
+      max-height: 78vh;
+      border: 1px solid #444;
+      background: #000;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="controls">
+    <label>OMR Image <input type="file" id="fileInput" accept="image/*" /></label>
+
+    <label>Darkness Threshold: <span id="threshVal">130</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="thresh" data-d="-2">-</button>
+        <input type="range" id="thresh" min="50" max="220" step="1" value="130" />
+        <button type="button" data-nudge="thresh" data-d="2">+</button>
+      </div>
+    </label>
+
+    <label>Y Top (%): <span id="yTopVal">37.80</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="yTop" data-d="-0.05">-</button>
+        <input type="range" id="yTop" min="15" max="65" step="0.05" value="37.8" />
+        <button type="button" data-nudge="yTop" data-d="0.05">+</button>
+      </div>
+    </label>
+
+    <label>Y Bottom (%): <span id="yBottomVal">84.80</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="yBottom" data-d="-0.05">-</button>
+        <input type="range" id="yBottom" min="45" max="99" step="0.05" value="84.8" />
+        <button type="button" data-nudge="yBottom" data-d="0.05">+</button>
+      </div>
+    </label>
+
+    <label>X Shift (%): <span id="xShiftVal">0.00</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="xShift" data-d="-0.05">-</button>
+        <input type="range" id="xShift" min="-15" max="15" step="0.05" value="0" />
+        <button type="button" data-nudge="xShift" data-d="0.05">+</button>
+      </div>
+    </label>
+
+    <label>X Spread (%): <span id="xSpreadVal">0.00</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="xSpread" data-d="-0.05">-</button>
+        <input type="range" id="xSpread" min="-10" max="10" step="0.05" value="0" />
+        <button type="button" data-nudge="xSpread" data-d="0.05">+</button>
+      </div>
+    </label>
+
+    <label>Option Span Scale: <span id="spanScaleVal">1.00</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="spanScale" data-d="-0.02">-</button>
+        <input type="range" id="spanScale" min="0.50" max="1.40" step="0.02" value="1.00" />
+        <button type="button" data-nudge="spanScale" data-d="0.02">+</button>
+      </div>
+    </label>
+
+    <label>Indicator Radius Scale: <span id="radScaleVal">0.28</span>
+      <div class="slider-row">
+        <button type="button" data-nudge="radScale" data-d="-0.02">-</button>
+        <input type="range" id="radScale" min="0.12" max="0.45" step="0.02" value="0.28" />
+        <button type="button" data-nudge="radScale" data-d="0.02">+</button>
+      </div>
+    </label>
+
+    <div class="inline">
+      <label class="inline"><input type="checkbox" id="showGrid" checked /> Yellow indicators</label>
+      <label class="inline"><input type="checkbox" id="showLabels" checked /> Q:Opt labels</label>
+      <button id="resetBtn" type="button">Reset</button>
+      <button id="exportJson" type="button">JSON</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <script>
+    const DEFAULTS = {
+      rows: 30,
+      options: 4,
+      yTop: 37.8,
+      yBottom: 84.8,
+      xShift: 0,
+      xSpread: 0,
+      spanScale: 1.0,
+      radScale: 0.28,
+      threshold: 130,
+      columns: [
+        { startQ: 1, xStart: 0.205, xEnd: 0.315 },
+        { startQ: 31, xStart: 0.385, xEnd: 0.495 },
+        { startQ: 61, xStart: 0.565, xEnd: 0.675 },
+        { startQ: 91, xStart: 0.742, xEnd: 0.848 },
+        { startQ: 121, xStart: 0.902, xEnd: 0.988 },
+      ],
+    };
+
+    const YELLOW_STROKE = "#d4a000"; // deep yellow / goldenrod
+    const YELLOW_FILL = "rgba(212, 160, 0, 0.18)";
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const fileInput = document.getElementById("fileInput");
+    const showGridInput = document.getElementById("showGrid");
+    const showLabelsInput = document.getElementById("showLabels");
+
+    const controls = {
+      thresh: document.getElementById("thresh"),
+      yTop: document.getElementById("yTop"),
+      yBottom: document.getElementById("yBottom"),
+      xShift: document.getElementById("xShift"),
+      xSpread: document.getElementById("xSpread"),
+      spanScale: document.getElementById("spanScale"),
+      radScale: document.getElementById("radScale"),
+    };
+
+    let sourceImg = null;
+    let lastResults = [];
+
+    function syncLabels() {
+      document.getElementById("threshVal").textContent = Number(controls.thresh.value).toFixed(0);
+      document.getElementById("yTopVal").textContent = Number(controls.yTop.value).toFixed(2);
+      document.getElementById("yBottomVal").textContent = Number(controls.yBottom.value).toFixed(2);
+      document.getElementById("xShiftVal").textContent = Number(controls.xShift.value).toFixed(2);
+      document.getElementById("xSpreadVal").textContent = Number(controls.xSpread.value).toFixed(2);
+      document.getElementById("spanScaleVal").textContent = Number(controls.spanScale.value).toFixed(2);
+      document.getElementById("radScaleVal").textContent = Number(controls.radScale.value).toFixed(2);
+    }
+
+    function cellDarkness(data, width, cx, cy, radius) {
+      let sum = 0, count = 0;
+      const sampleR = Math.max(2, radius * 0.65);
+      const r2 = sampleR * sampleR;
+      for (let dy = -Math.ceil(sampleR); dy <= Math.ceil(sampleR); dy++) {
+        const y = Math.round(cy + dy);
+        if (y < 0 || y >= canvas.height) continue;
+        for (let dx = -Math.ceil(sampleR); dx <= Math.ceil(sampleR); dx++) {
+          if (dx * dx + dy * dy > r2) continue;
+          const x = Math.round(cx + dx);
+          if (x < 0 || x >= width) continue;
+          const i = (y * width + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          sum += 255 - lum;
+          count++;
+        }
+      }
+      return count ? sum / count : 0;
+    }
+
+    function detectAndOverlay() {
+      syncLabels();
+      if (!sourceImg) return;
+
+      canvas.width = sourceImg.naturalWidth;
+      canvas.height = sourceImg.naturalHeight;
+      ctx.drawImage(sourceImg, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const threshold = Number(controls.thresh.value);
+      const yTop = Number(controls.yTop.value) / 100;
+      const yBottom = Number(controls.yBottom.value) / 100;
+      const xShift = Number(controls.xShift.value) / 100;
+      const xSpread = Number(controls.xSpread.value) / 100;
+      const spanScale = Number(controls.spanScale.value);
+      const radScale = Number(controls.radScale.value);
+      const showGrid = showGridInput.checked;
+      const showLabels = showLabelsInput.checked;
+
+      const y0 = canvas.height * yTop;
+      const y1 = canvas.height * yBottom;
+      const rowStep = (y1 - y0) / (DEFAULTS.rows - 1);
+      const absRowStep = Math.abs(rowStep);
+
+      lastResults = [];
+      ctx.font = `bold ${Math.max(9, Math.round(absRowStep * 0.5))}px monospace`;
+      ctx.textBaseline = "middle";
+
+      const midCol = (DEFAULTS.columns.length - 1) / 2;
+
+      DEFAULTS.columns.forEach((col, cIdx) => {
+        const spreadOffset = (cIdx - midCol) * xSpread;
+        const rawX0 = canvas.width * (col.xStart + xShift + spreadOffset);
+        const rawX1 = canvas.width * (col.xEnd + xShift + spreadOffset);
+        const centerX = (rawX0 + rawX1) / 2;
+        const halfSpan = ((rawX1 - rawX0) / 2) * spanScale;
+        const x0 = centerX - halfSpan;
+        const x1 = centerX + halfSpan;
+        const optStep = (x1 - x0) / (DEFAULTS.options - 1);
+
+        // Cap radius so all 4 option indicators stay separated and non-overlapping
+        const radius = Math.max(
+          2.5,
+          Math.min(absRowStep * radScale, Math.abs(optStep) * 0.42)
+        );
+
+        for (let r = 0; r < DEFAULTS.rows; r++) {
+          const qNum = col.startQ + r;
+          const cy = y0 + r * rowStep;
+          const marked = [];
+
+          for (let o = 0; o < DEFAULTS.options; o++) {
+            const cx = x0 + o * optStep;
+            const darkness = cellDarkness(imgData.data, canvas.width, cx, cy, radius);
+
+            if (showGrid) {
+              ctx.strokeStyle = YELLOW_STROKE;
+              ctx.fillStyle = YELLOW_FILL;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+
+            if (darkness >= threshold) {
+              marked.push({ option: o + 1, cx, cy, darkness: Math.round(darkness) });
+            }
+          }
+
+          const status =
+            marked.length === 1 ? "OK" : marked.length === 0 ? "BLANK" : "MULTI";
+
+          for (const m of marked) {
+            ctx.strokeStyle = status === "OK" ? "#00e676" : "#ff5252";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(m.cx, m.cy, radius + 2, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          if (showLabels) {
+            const label = `${String(qNum).padStart(3, "0")}:${marked.length ? marked.map((m) => m.option).join(",") : "-"
+              }`;
+            const labelX = x0 - Math.abs(optStep) * 2.1;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+            ctx.fillRect(labelX - 2, cy - absRowStep * 0.34, ctx.measureText(label).width + 4, absRowStep * 0.68);
+            ctx.fillStyle = status === "MULTI" ? "#c62828" : "#0d47a1";
+            ctx.fillText(label, labelX, cy);
+          }
+
+          lastResults.push({
+            question: qNum,
+            marked: marked.map((m) => m.option),
+            status,
+          });
+        }
+      });
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        sourceImg = img;
+        detectAndOverlay();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    Object.values(controls).forEach((el) => el.addEventListener("input", detectAndOverlay));
+    showGridInput.addEventListener("change", detectAndOverlay);
+    showLabelsInput.addEventListener("change", detectAndOverlay);
+
+    document.querySelectorAll("button[data-nudge]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.nudge;
+        const delta = Number(btn.dataset.d);
+        const input = controls[key];
+        const next = Math.min(Number(input.max), Math.max(Number(input.min), Number(input.value) + delta));
+        input.value = next.toFixed(4);
+        detectAndOverlay();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      controls.thresh.value = DEFAULTS.threshold;
+      controls.yTop.value = DEFAULTS.yTop;
+      controls.yBottom.value = DEFAULTS.yBottom;
+      controls.xShift.value = DEFAULTS.xShift;
+      controls.xSpread.value = DEFAULTS.xSpread;
+      controls.spanScale.value = DEFAULTS.spanScale;
+      controls.radScale.value = DEFAULTS.radScale;
+      detectAndOverlay();
+    });
+
+    document.getElementById("exportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(lastResults, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "omr-detections.json";
+      a.click();
+    });
+
+    syncLabels();
+  </script>
+</body>
+
+</html>
+ 

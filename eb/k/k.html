@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📚 &nbsp;&nbsp;&nbsp;E-books </title>
+    <link rel="shortcut icon" href="/image_container/ebook_logo.webp" type="image/x-icon">
+    <script src="/netlifyiconjs/netlifyicon.js" defer=""></script>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --border: #e2e8f0;
+            --soft: #eff6ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: #0f172a;
+            color: #fff;
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .nav {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.92rem;
+            margin-left: 12px;
+        }
+
+        .nav a:hover {
+            color: #fff;
+        }
+
+        .wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+
+        .hero {
+            background: var(--soft);
+            border: 1px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: 1.55rem;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: var(--muted);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .card ul {
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: 0.93rem;
+        }
+
+        .price {
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Index hover/click popover */
+        .index-wrap {
+            position: relative;
+        }
+
+        .btn-index {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+            background: var(--soft);
+            color: var(--primary-hover);
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .btn-index:hover,
+        .btn-index:focus-visible {
+            background: #dbeafe;
+            outline: none;
+        }
+
+        .index-popover {
+            display: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: calc(100% + 8px);
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+            z-index: 30;
+        }
+
+        .index-wrap.open .index-popover {
+            display: block;
+        }
+
+        .index-popover h3 {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: #93c5fd;
+        }
+
+        .index-popover ol {
+            padding-left: 18px;
+            font-size: 0.88rem;
+        }
+
+        .index-popover li {
+            margin-bottom: 4px;
+        }
+
+        .index-close {
+            margin-top: 8px;
+            background: transparent;
+            color: #cbd5e1;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin: 24px 0 12px;
+        }
+
+        .policies {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .policy {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .policy h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        .policy p,
+        .policy li {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .policy ul {
+            padding-left: 18px;
+        }
+
+        footer {
+            margin-top: 34px;
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 20px 16px;
+            font-size: 0.88rem;
+        }
+
+        .footer-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-inner a {
+            color: #e2e8f0;
+            text-decoration: none;
+            margin-right: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="nav">
+            <div class="brand">Sonu — Kids PDF Store</div>
+            <div>
+                <a href="#catalog">LKG &amp; UKG</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#terms">Terms</a>
+                <a href="#refund">Refund</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="hero">
+            <h1>LKG &amp; UKG Kids PDF E-Books</h1>
+            <p>
+                Digital PDF study packs sold directly by <strong>Sonu</strong>. Hover or tap
+                <strong>View Index</strong> on any pack to preview the syllabus before buying.
+            </p>
+        </section>
+
+        <section id="catalog" class="grid-2">
+            <article class="card">
+                <div>
+                    <span class="badge">LKG PACK</span>
+                    <h2>LKG Foundation PDF E-Book</h2>
+                    <ul>
+                        <li>Format: Digital PDF (Instant access after payment)</li>
+                        <li>Topics: Alphabets, tracing, basic numbers, colors &amp; shapes</li>
+                        <li>Intended for: Home practice with parents</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="price">₹99</div>
+                    <div class="actions">
+                        <div class="index-wrap" data-index-wrap>
+                            <button type="button" class="btn-index" aria-expanded="false" onclick="toggleIndex(this)">
+                                View Index (LKG)
+                            </button>
+                            <div class="index-popover" role="region" aria-label="LKG E-Book Index">
+                                <h3>LKG PDF Index</h3>
+                                <ol>
+                                    <li>Standing, Sleeping &amp; Slanting Lines</li>
+                                    <li>Capital &amp; Small Letters (A–Z) with Pictures</li>
+                                    <li>Numbers 1–20 &amp; Counting Objects</li>
+                                    <li>Colors, Shapes &amp; Matching Games</li>
+                                    <li>Good Habits &amp; Oral Rhymes</li>
+                                </ol>
+                                <button type="button" class="index-close" onclick="closeIndex(this)">Hide</button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn"
+                            onclick="startCheckout('lkg_pdf', 'LKG Foundation PDF E-Book', 99)">
+                            Buy Now — ₹99
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div>
+                    <span class="badge">UKG PACK</span>
+                    <h2>UKG Readiness PDF E-Book</h2>
+                    <ul>
+                        <li>Format: Digital PDF (Instant access after payment)</li>
+                        <li>Topics: Phonics, sight words, simple sentences, counting &amp; practice</li>
+                        <li>Intended for: Home practice with parents</li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="price">₹149</div>
+                    <div class="actions">
+                        <div class="index-wrap" data-index-wrap>
+                            <button type="button" class="btn-index" aria-expanded="false" onclick="toggleIndex(this)">
+                                View Index (UKG)
+                            </button>
+                            <div class="index-popover" role="region" aria-label="UKG E-Book Index">
+                                <h3>UKG PDF Index</h3>
+                                <ol>
+                                    <li>Vowels, Consonants &amp; Phonics Sounds</li>
+                                    <li>CVC Words, Sight Words &amp; Blends</li>
+                                    <li>Simple Sentences &amp; Picture Reading</li>
+                                    <li>Numbers 1–100, Before/After &amp; Basic Addition</li>
+                                    <li>Days, Months &amp; Practice Worksheets</li>
+                                </ol>
+                                <button type="button" class="index-close" onclick="closeIndex(this)">Hide</button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn"
+                            onclick="startCheckout('ukg_pdf', 'UKG Readiness PDF E-Book', 149)">
+                            Buy Now — ₹149
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <h2 class="section-title">Mandatory Policies &amp; Support</h2>
+        <section class="policies">
+            <article id="privacy" class="policy">
+                <h3>Privacy Policy</h3>
+                <p>
+                    We collect only details needed to process orders and deliver PDFs (name, email, phone,
+                    and payment reference). We do not sell customer data to third parties.
+                </p>
+            </article>
+
+            <article id="terms" class="policy">
+                <h3>Terms &amp; Conditions</h3>
+                <p>
+                    All LKG and UKG PDFs are licensed for personal, non-commercial family use only.
+                    Reselling, redistribution, or public uploading is not permitted.
+                </p>
+            </article>
+
+            <article id="refund" class="policy">
+                <h3>Refund &amp; Cancellation Policy</h3>
+                <ul>
+                    <li>Digital PDFs cannot be physically returned once delivered.</li>
+                    <li>Duplicate charges or verified payment failures are eligible for refund.</li>
+                    <li>If a PDF fails to open or download, contact support within 48 hours.</li>
+                </ul>
+            </article>
+
+            <article id="contact" class="policy">
+                <h3>Contact Us</h3>
+                <p>
+                    <strong>Operator:</strong> Sonu<br />
+                    <strong>Email:</strong> miltrontraintendertenta@gmail.com<br />
+                    <strong>Phone:</strong> +91-7250929088<br />
+                    <strong>Hours:</strong> Mon–Sat, 9:30 AM – 4:30 PM IST
+                </p>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div>© <span id="yr"></span> Sonu. All rights reserved.</div>
+            <div>
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms &amp; Conditions</a>
+                <a href="#refund">Refund Policy</a>
+                <a href="#contact">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById("yr").textContent = new Date().getFullYear();
+
+        const BACKEND_URL = "https://your-render-service.onrender.com";
+
+        // Hover open / leave close (unless pinned by click)
+        document.querySelectorAll("[data-index-wrap]").forEach((wrap) => {
+            let pinned = false;
+            const btn = wrap.querySelector(".btn-index");
+
+            wrap.dataset.pinned = "0";
+
+            wrap.addEventListener("mouseenter", () => {
+                wrap.classList.add("open");
+                btn.setAttribute("aria-expanded", "true");
+            });
+
+            wrap.addEventListener("mouseleave", () => {
+                if (wrap.dataset.pinned !== "1") {
+                    wrap.classList.remove("open");
+                    btn.setAttribute("aria-expanded", "false");
+                }
+            });
+        });
+
+        function toggleIndex(btn) {
+            const wrap = btn.closest("[data-index-wrap]");
+            const isPinned = wrap.dataset.pinned === "1";
+
+            // Close any other open popover first
+            document.querySelectorAll("[data-index-wrap]").forEach((other) => {
+                if (other !== wrap) {
+                    other.dataset.pinned = "0";
+                    other.classList.remove("open");
+                    const otherBtn = other.querySelector(".btn-index");
+                    if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            if (isPinned) {
+                wrap.dataset.pinned = "0";
+                wrap.classList.remove("open");
+                btn.setAttribute("aria-expanded", "false");
+            } else {
+                wrap.dataset.pinned = "1";
+                wrap.classList.add("open");
+                btn.setAttribute("aria-expanded", "true");
+            }
+        }
+
+        function closeIndex(closeBtn) {
+            const wrap = closeBtn.closest("[data-index-wrap]");
+            const btn = wrap.querySelector(".btn-index");
+            wrap.dataset.pinned = "0";
+            wrap.classList.remove("open");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        // Close when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("[data-index-wrap]")) {
+                document.querySelectorAll("[data-index-wrap]").forEach((wrap) => {
+                    wrap.dataset.pinned = "0";
+                    wrap.classList.remove("open");
+                    const btn = wrap.querySelector(".btn-index");
+                    if (btn) btn.setAttribute("aria-expanded", "false");
+                });
+            }
+        });
+
+        // Close on Escape
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                document.querySelectorAll("[data-index-wrap]").forEach((wrap) => {
+                    wrap.dataset.pinned = "0";
+                    wrap.classList.remove("open");
+                    const btn = wrap.querySelector(".btn-index");
+                    if (btn) btn.setAttribute("aria-expanded", "false");
+                });
+            }
+        });
+
+        async function startCheckout(productId, title, amountInr) {
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/create-order`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ productId, amountInr })
+                });
+                if (!res.ok) throw new Error("Order creation failed");
+                const data = await res.json();
+                alert(`Order created for ${title} (₹${amountInr}): ${data.id || "ready"}`);
+            } catch (err) {
+                alert(`Checkout endpoint not connected yet for ${title} (₹${amountInr}).`);
+            }
+        }
+    </script>
+</body>
+
+</html>

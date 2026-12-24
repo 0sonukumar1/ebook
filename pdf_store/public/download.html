@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>आपका PDF डाउनलोड तैयार है</title>
+    <script src="/netlifyiconjs/netlifyicon.js" defer></script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 520px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #059669;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>पेमेंट सफल!</h2>
+        <p id="info">लिंक जांचा जा रहा है...</p>
+        <a id="downloadBtn" class="btn" style="display:none;">PDF डाउनलोड करें</a>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+        const infoEl = document.getElementById("info");
+        const btn = document.getElementById("downloadBtn");
+
+        async function init() {
+            if (!token) {
+                infoEl.textContent = "डाउनलोड टोकन मौजूद नहीं है।";
+                return;
+            }
+
+            const res = await fetch(`/api/token-info/${encodeURIComponent(token)}`);
+            const data = await res.json();
+
+            if (!data.valid) {
+                infoEl.textContent = data.message || "लिंक अमान्य है।";
+                return;
+            }
+
+            infoEl.textContent = `फ़ाइल: ${data.fileName} | बचे हुए डाउनलोड: ${data.downloadsLeft}`;
+            btn.href = `/api/download/${encodeURIComponent(token)}`;
+            btn.style.display = "inline-block";
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

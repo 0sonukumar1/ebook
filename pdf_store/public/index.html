@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF स्टोर - चेकआउट</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 520px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #111827;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Complete Guide to Node.js (PDF)</h2>
+        <p>कीमत: <strong>₹199</strong></p>
+
+        <form id="checkoutForm">
+            <label for="email">अपना ईमेल दर्ज करें</label>
+            <input id="email" type="email" required placeholder="you@example.com" />
+            <button type="submit">पेमेंट करें और डाउनलोड पेज खोलें</button>
+        </form>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        const form = document.getElementById("checkoutForm");
+        const statusEl = document.getElementById("status");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value.trim();
+            statusEl.textContent = "ऑर्डर बनाया जा रहा है...";
+
+            const orderRes = await fetch("/api/create-order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ productId: "guide-pdf", email })
+            });
+            const order = await orderRes.json();
+
+            // यहाँ असली Gateway (Razorpay/Stripe) का handler आएगा; ओके होने पर नीचे चलेगा:
+            const verifyRes = await fetch("/api/verify-payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    orderId: order.orderId,
+                    email,
+                    paymentSuccess: true
+                })
+            });
+            const verified = await verifyRes.json();
+
+            if (verified.downloadPageUrl) {
+                // अलग डाउनलोड पेज पर रीडायरेक्ट
+                window.location.href = verified.downloadPageUrl;
+            } else {
+                statusEl.textContent = verified.error || "पेमेंट वेरिफ़ाई नहीं हो सका।";
+            }
+        });
+    </script>
+</body>
+
+</html>

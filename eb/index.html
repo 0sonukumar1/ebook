@@ -1,0 +1,6 @@
+app.get("/download/result", (req, res) => {
+res.download("./pdfs/result.pdf", "Student-Result.pdf");
+// Equivalent headers:
+// Content-Type: application/pdf
+// Content-Disposition: attachment; filename="Student-Result.pdf"
+});

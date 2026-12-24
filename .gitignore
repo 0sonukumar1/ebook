@@ -1,0 +1,5 @@
+.env
+omr
+**/node_modules/
+
+eb
